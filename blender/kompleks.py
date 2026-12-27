@@ -162,14 +162,21 @@ def garis(x1, y1, x2, y2):
         if (x, y) in PATOK: continue
         PATOK.add((x, y)); anim(kotak(x - .035, x + .035, y - .035, y + .035, 0, .62, PT, 0), .06, .09, "hilang")
     zt = .006 + .003 * (abs(math.sin(r)) > .5) + .0004 * len(PATOK); g = kotak(-L_ / 2, L_ / 2, -.35, .35, -.004, zt, "galian", 0); g.location.x += (x1 + x2) / 2; g.location.y += (y1 + y2) / 2; g.rotation_euler[2] = r; anim(g, .1, .12, "hilang")
-    for s in (-1, 1):
-        for i in range(int(L_ / .5)):
-            u = -L_ / 2 + i * .5 + rng.uniform(-.1, .1); e = BATU_KECIL[int(rng.integers(3))]; px, py = (x1 + x2) / 2 + u * math.cos(r) - s * .62 * math.sin(r), (y1 + y2) / 2 + u * math.sin(r) + s * .62 * math.cos(r); o = obj("gundukan", e, (px, py, -.05), rng.uniform(0, 6), (rng.uniform(4, 7), rng.uniform(3, 5), rng.uniform(1.6, 3.2))); anim(o, .08, .1, "hilang")
+    for s in (-1, 1):  # tanah galian: banyak bongkah kecil, menumpuk di dekat parit dan menipis ke luar
+        for i in range(int(L_ / .035)):
+            u = rng.uniform(-L_ / 2 - .3, L_ / 2 + .3); m = abs(rng.normal(0, .19)); tebal = .75 + .45 * math.sin(u * 2.3 + s) * math.sin(u * .9 + 2); px, py = (x1 + x2) / 2 + u * math.cos(r) - s * (.42 + m) * math.sin(r), (y1 + y2) / 2 + u * math.sin(r) + s * (.42 + m) * math.cos(r)
+            e = max(.35, 1 - m * 1.7) * rng.uniform(.5, 1.25); o = obj("gundukan", BATU_KECIL[int(rng.integers(3))], (px, py, .1 * tebal * max(0, 1 - m / .45) * rng.uniform(.2, 1) - .02), rng.uniform(0, 6), (e * rng.uniform(1, 1.7), e * rng.uniform(.9, 1.4), e * rng.uniform(.7, 1.3))); o.rotation_euler[0] = rng.uniform(-.7, .7); anim(o, .08, .1, "hilang")
 def kerikil(i):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=.09); o = bpy.context.object; v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3); r2 = np.random.default_rng(i); f = r2.normal(0, 1, (5, 3)) * 22; v *= (1 + .16 * np.sin(v @ f.T + r2.uniform(0, 6, 5)).mean(1) * 2)[:, None]; v[:, 2] *= .7; o.data.vertices.foreach_set("co", v.ravel()); me = o.data; me.materials.append(M["kerikil" if i > 2 else "tanah"]); bpy.data.objects.remove(o); return me
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=.09); o = bpy.context.object; v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3); r2 = np.random.default_rng(i); f = r2.normal(0, 1, (5, 3)) * 22; v *= (1 + .3 * np.sin(v @ f.T + r2.uniform(0, 6, 5)).mean(1) * 2 + .1 * np.sin(v @ f.T * 2.7).mean(1))[:, None]; v[:, 2] *= .7; o.data.vertices.foreach_set("co", v.ravel()); me = o.data; me.materials.append(M["kerikil" if i > 2 else "tanah"]); bpy.data.objects.remove(o); return me
 BATU_KECIL = [kerikil(i) for i in range(6)]
 for q in ((-13, 1, -6.5, 1), (-13, 9, 12, 9), (-13, 1, -13, 9), (-6.5, -2.2, -6.5, 9), (-1.5, -2.2, -1.5, 9), (-6.5, -2.2, -1.5, -2.2), (-1.5, 0, 12, 0), (12, 0, 12, 9), (KX1, KY1, KX2, KY1), (KX2, KY1, KX2, KY2), (KX2, KY2, KX1, KY2), (KX1, KY2, KX1, KY1)): garis(*q)
-for i in range(9000): o = obj("krk", BATU_KECIL[i % 6], (rng.uniform(-23, 25), rng.uniform(-30, 13), -.01), rng.uniform(0, 6), .1 + .6 * rng.random() ** 3); anim(o, .53, .55, "hilang")
+for i in range(9000): o = obj("krk", BATU_KECIL[i % 6], (rng.uniform(-23, 25), rng.uniform(-30, 13), -.01), rng.uniform(0, 6), .08 + .5 * rng.random() ** 4); anim(o, .53, .55, "hilang")
 for i in range(5):
     for j in range(4): anim(kotak(17 + i * 1.3, 18.2 + i * 1.3, 8 + (j % 2) * .05, 8.6 + (j % 2) * .05, j * .42, j * .42 + .4, "trav", .01), .3 + .01 * i, .4, "hilang")
 for i in range(14): anim(kotak(-21 + (i % 5) * .16, -20.86 + (i % 5) * .16, 2, 6.5, .1 + (i // 5) * .15, .24 + (i // 5) * .15, PT, .004), .4, .5, "hilang")
+# rumput liar di lahan kosong, lebih rapat di dekat tembok
+LIAR = [rumpun(f"liar{i}", 40 + i, M["d_hias"], 26, 0.3, 0.007, 0.9) for i in range(3)]; n = 0
+while n < 420:
+    x, y = rng.uniform(-23.8, 25.8), rng.uniform(-30, 13.6); tepi = min(x + 24, 26 - x, 13.8 - y)
+    if (-14.5 < x < 13.5 and -4 < y < 10.5) or (-1 < x < 16 and -14.8 < y < -7) or rng.random() > math.exp(-tepi / 1.6) + .05 * (math.sin(x * .7 + 1) * math.sin(y * .5) > .2): continue
+    anim(obj("liar", LIAR[n % 3], (x, y, -.01), rng.uniform(0, 6), rng.uniform(.35, 1)), .53, .55, "hilang"); n += 1

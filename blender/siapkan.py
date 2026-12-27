@@ -12,7 +12,7 @@ TEKSTUR = {  # nama di skrip: (aset, warna rata-rata linear, putar 90 derajat, h
     "wall.walnut": ("american_walnut_veneer", (.27, .145, .072), True, 0),
     "wall.oak": ("oak_veneer_01", (.27, .175, .10), False, 0),
     "floor.oak": ("wood_floor", (.42, .28, .17), False, 0),
-    "floor.stone": ("marble_01", (.36, .33, .27), False, 0),
+    "floor.stone": ("marble_mosaic_tiles", (.36, .33, .27), False, 0),
     "floor.carpet-wool": ("dirty_carpet", (.40, .36, .31), False, 0),
 }
 

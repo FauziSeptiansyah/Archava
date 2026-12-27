@@ -5,11 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       isi:
-        description: "semua, atau nomor frame 0-240 dan nama foto yang dipisah spasi"
+        description: "semua, atau nomor frame 0-424 dan nama foto yang dipisah spasi"
         default: "16 144 192 makan"
       lebar:
         description: "Lebar gambar"
         default: "1920"
+      ambang:
+        description: "Ambang derau, makin kecil makin halus"
+        default: "0.03"
       sampel:
         description: "Sampel per titik"
         default: "64"
@@ -38,9 +41,9 @@ jobs:
           import json, os, re
           isi = os.environ["ISI"].split()
           foto = "portal duduk makan teras kolam travertin kayu perunggu tetangga konstruksi kavling komplek".split()
-          if isi == ["semua"]: isi = [str(i) for i in range(241)] + foto
+          if isi == ["semua"]: isi = [str(i) for i in range(425)] + foto
           for n in isi:
-              if n not in foto and not (re.fullmatch(r"\d{1,3}", n) and int(n) <= 240): raise SystemExit(f"nama tidak dikenal: {n!r}")
+              if n not in foto and not (re.fullmatch(r"\d{1,3}", n) and int(n) <= 424): raise SystemExit(f"nama tidak dikenal: {n!r}")
           k = min(20, len(isi))
           print("bagian=" + json.dumps([{"no": i, "isi": " ".join(isi[i::k])} for i in range(k)]))
           PY
@@ -86,10 +89,11 @@ jobs:
           ISI: ${{ matrix.bagian.isi }}
           LEBAR: ${{ inputs.lebar }}
           SAMPEL: ${{ inputs.sampel }}
+          AMBANG: ${{ inputs.ambang }}
         run: |
           set -o pipefail
           read -ra isi <<< "$ISI"
-          alat/blender -b --factory-startup --python-exit-code 1 -P blender/render.py -- hasil "$LEBAR" "$SAMPEL" 0.03 "${isi[@]}" | grep --line-buffered -E '@@|Error|Traceback|File'
+          alat/blender -b --factory-startup --python-exit-code 1 -P blender/render.py -- hasil "$LEBAR" "$SAMPEL" "$AMBANG" "${isi[@]}" | grep --line-buffered -E '@@|Error|Traceback|File'
           for n in "${isi[@]}"; do [[ $n =~ ^[0-9]+$ ]] && n=$(printf %04d "$((10#$n))"); test -s "hasil/$n.png"; done
       - if: always()
         uses: actions/upload-artifact@v7
