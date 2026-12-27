@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       isi:
-        description: "semua, atau nomor frame 0-424 dan nama foto yang dipisah spasi"
+        description: "semua, atau nomor frame 0-428 dan nama foto yang dipisah spasi"
         default: "16 144 192 makan"
       lebar:
         description: "Lebar gambar"
@@ -41,9 +41,9 @@ jobs:
           import json, os, re
           isi = os.environ["ISI"].split()
           foto = "portal duduk makan teras kolam travertin kayu perunggu tetangga konstruksi kavling komplek".split()
-          if isi == ["semua"]: isi = [str(i) for i in range(425)] + foto
+          if isi == ["semua"]: isi = [str(i) for i in range(429)] + foto
           for n in isi:
-              if n not in foto and not (re.fullmatch(r"\d{1,3}", n) and int(n) <= 424): raise SystemExit(f"nama tidak dikenal: {n!r}")
+              if n not in foto and not (re.fullmatch(r"\d{1,3}", n) and int(n) <= 428): raise SystemExit(f"nama tidak dikenal: {n!r}")
           k = min(20, len(isi))
           print("bagian=" + json.dumps([{"no": i, "isi": " ".join(isi[i::k])} for i in range(k)]))
           PY

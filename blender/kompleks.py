@@ -170,7 +170,7 @@ def kerikil(i):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=.09); o = bpy.context.object; v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3); r2 = np.random.default_rng(i); f = r2.normal(0, 1, (5, 3)) * 22; v *= (1 + .3 * np.sin(v @ f.T + r2.uniform(0, 6, 5)).mean(1) * 2 + .1 * np.sin(v @ f.T * 2.7).mean(1))[:, None]; v[:, 2] *= .7; o.data.vertices.foreach_set("co", v.ravel()); me = o.data; me.materials.append(M["kerikil" if i > 2 else "tanah"]); bpy.data.objects.remove(o); return me
 BATU_KECIL = [kerikil(i) for i in range(6)]
 for q in ((-13, 1, -6.5, 1), (-13, 9, 12, 9), (-13, 1, -13, 9), (-6.5, -2.2, -6.5, 9), (-1.5, -2.2, -1.5, 9), (-6.5, -2.2, -1.5, -2.2), (-1.5, 0, 12, 0), (12, 0, 12, 9), (KX1, KY1, KX2, KY1), (KX2, KY1, KX2, KY2), (KX2, KY2, KX1, KY2), (KX1, KY2, KX1, KY1)): garis(*q)
-for i in range(9000): o = obj("krk", BATU_KECIL[i % 6], (rng.uniform(-23, 25), rng.uniform(-30, 13), -.01), rng.uniform(0, 6), .08 + .5 * rng.random() ** 4); anim(o, .53, .55, "hilang")
+for i in range(9000): o = obj("krk", BATU_KECIL[i % 6], (rng.uniform(-23, 25), rng.uniform(-30, 13), -.01), rng.uniform(0, 6), .08 + .5 * rng.random() ** 4); kl = KX1 - .3 < o.location.x < KX2 + .3 and KY1 - .3 < o.location.y < KY2 + .3; anim(o, .455 if kl else .53, .478 if kl else .55, "hilang")
 for i in range(5):
     for j in range(4): anim(kotak(17 + i * 1.3, 18.2 + i * 1.3, 8 + (j % 2) * .05, 8.6 + (j % 2) * .05, j * .42, j * .42 + .4, "trav", .01), .3 + .01 * i, .4, "hilang")
 for i in range(14): anim(kotak(-21 + (i % 5) * .16, -20.86 + (i % 5) * .16, 2, 6.5, .1 + (i // 5) * .15, .24 + (i // 5) * .15, PT, .004), .4, .5, "hilang")

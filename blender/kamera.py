@@ -1,6 +1,6 @@
 K = [ # p, posisi, lihat, lensa(mm)
  (0.00, (-15, -28, 7.6), (1, 0, 6.6), 28), (0.14, (-17, -21, 8), (0, 2, 2.4), 30), (0.30, (-9, -23, 6), (2, 2, 3.2), 30), (0.44, (14, -23, 9), (2, 2, 3.8), 30), (0.56, (17, -21, 4), (1, 1, 3.4), 28), (0.63, (-4, -17, 2.0), (-4, 0, 3.6), 26),
- (0.70, (-4, -5, 1.9), (-3.6, 4, 2.7), 22), (0.75, (-2.9, 0.9, 1.85), (3.0, 4.6, 1.5), 20), (0.81, (-0.9, 1.4, 1.8), (6.5, 5.2, 1.5), 20), (0.86, (6.2, 5.6, 1.8), (2.5, -5, 1.3), 20), (0.91, (6.5, -4.5, 2.2), (4, -13, 0.4), 22), (0.95, (15, -17, 3.6), (4, -3, 2.6), 26), (1.0, (13.5, -31, 12.5), (0.2, 5, 1.6), 27)]
+ (0.70, (-4, -5, 1.9), (-3.6, 4, 2.7), 22), (0.728, (-4.0, -0.5, 1.87), (-3.2, 4.4, 2.0), 21), (0.76, (-3.3, 1.8, 1.85), (3.0, 4.5, 1.5), 20), (0.81, (-0.9, 1.4, 1.8), (6.5, 5.2, 1.5), 20), (0.86, (6.2, 5.6, 1.8), (2.5, -5, 1.3), 20), (0.888, (6.4, 0.3, 1.9), (3.7, -9.6, 0.8), 21), (0.91, (6.5, -4.5, 2.2), (4, -13, 0.4), 22), (0.95, (15, -17, 3.6), (4, -3, 2.6), 26), (1.0, (13.5, -31, 12.5), (0.2, 5, 1.6), 27)]
 W = [ # p, elevasi matahari (derajat), putaran, kuat langit, lampu, eksposur
  (0.0, 34, 215, 1.0, 0, 0.0), (0.45, 44, 205, 1.0, 0, 0.0), (0.66, 24, 232, 1.0, 0.3, 0.25), (0.71, 21, 234, 1.0, 0.75, 0.85), (0.79, 16, 237, 1.0, 0.9, 1.35), (0.86, 11, 240, 1.0, 0.75, 1.1), (0.91, 6, 243, 1.0, 0.6, 1.2), (1.0, -0.2, 252, 1.0, 0.5, 3.45)]
 def hal(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
@@ -25,21 +25,24 @@ def awan():
     h = nd(wn, "ShaderNodeHueSaturation"); h.inputs["Saturation"].default_value = .25; h.inputs["Value"].default_value = 1.55; wl.new(SKY.outputs[0], h.inputs["Color"]); x = nd(wn, "ShaderNodeMix", data_type="RGBA"); wl.new(b.outputs[0], x.inputs[0]); wl.new(SKY.outputs[0], x.inputs[6]); wl.new(h.outputs[0], x.inputs[7]); wl.new(x.outputs[2], BG.inputs[0])
 awan()
 S.view_settings.view_transform = "AgX"
-AWAL_, SKALA = {}, {}
+AWAL_, SKALA, LEBAR_X = {}, {}, {}
 def pasang(o, nama, nilai):
     """Hanya menulis yang berubah: Blender lambat kalau belasan ribu objek disentuh tiap frame."""
     if AWAL_.get((o, nama)) != nilai: AWAL_[(o, nama)] = nilai; setattr(o, nama, nilai)
 def atur(p):
     for n, (o, a, b, cara, h, l0) in enumerate(ANIM):
         # Tiap bagian bergerak lebih lama dari jadwal aslinya, mulai pelan dan berhenti pelan. Semua selesai sebelum kamera mendekat (0.64).
-        if cara != "hilang": b = max(b, min(b + 0.6 * (b - a), 0.64))
+        if cara not in ("hilang", "gali"): b = max(b, min(b + 0.6 * (b - a), 0.64))
         t = max(0.0, min(1.0, (p - a) / (b - a))) if b > a else float(p >= a); e = t * t * (3 - 2 * t); vis = t > 0
         if cara == "hilang": vis = t < 1
+        if cara == "gali": vis = True
         pasang(o, "hide_render", not vis)
         if n not in SKALA: SKALA[n] = tuple(o.scale)
         sx, sy, sz = SKALA[n]; k = max(e, 1e-3)
         if not vis: continue
         if cara == "turun": pasang(o, "location", (l0.x, l0.y, l0.z + (1 - e) * h * 0.55)); pasang(o, "scale", (sx, sy, sz * max(hal(t / 0.45), 1e-3)))  # menebal dulu sambil turun
+        elif cara == "bentang": pasang(o, "scale", (sx * k, sy, sz)); pasang(o, "location", (l0.x - LEBAR_X.setdefault(o, max(v.co.x for v in o.data.vertices)) * (1 - k), l0.y, l0.z))  # digelar dari kiri ke kanan
+        elif cara == "gali": pasang(o, "location", (l0.x, l0.y, l0.z - 1.42 * e))
         elif cara == "naik": pasang(o, "scale", (sx, sy, sz * k))
         elif cara == "hilang": pasang(o, "scale", (sx, sy, sz * max(1 - e, 1e-3)))
         elif cara == "muncul" and o.name.split(".")[0] not in ("air", "kolam"): pasang(o, "scale", (sx * k, sy * k, sz * k) if o.parent else (sx, sy, sz * k))
