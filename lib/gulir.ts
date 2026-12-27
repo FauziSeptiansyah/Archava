@@ -24,7 +24,7 @@ export function mulaiGulir() {
 }
 
 export function gulirKe(tujuan: number | string, durasi = 1.4) {
-  if (lenis) return lenis.scrollTo(tujuan, { duration: durasi, offset: typeof tujuan === "string" ? -60 : 0 });
+  if (lenis) return lenis.scrollTo(tujuan, { duration: durasi });
   if (typeof tujuan === "number") window.scrollTo(0, tujuan);
   else document.querySelector(tujuan)?.scrollIntoView();
 }

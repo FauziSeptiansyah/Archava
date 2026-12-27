@@ -1,41 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useBahasa } from "@/lib/bahasa";
 
 const LAYANAN = [
-  { nama: "Survei dan gambar", isi: "Pengukuran kavling, denah, gambar 3D, dan hitungan biaya sebelum kontrak ditandatangani.", foto: "kavling", alt: "Benang ukur dan galian pondasi di kavling kosong" },
-  { nama: "Perizinan", isi: "Pengurusan PBG dan penyesuaian desain dengan aturan pengelola perumahan.", foto: "tetangga", alt: "Rumah kita di antara rumah lain di dalam perumahan" },
-  { nama: "Struktur dan bangunan", isi: "Satu penanggung jawab di lapangan. Anda menerima laporan foto setiap pekan.", foto: "konstruksi", alt: "Dinding batu dan lantai dua yang sedang dibangun" },
-  { nama: "Interior", isi: "Dapur, lemari, dan perabot dibuat mengikuti ukuran ruang yang sudah jadi.", foto: "duduk", alt: "Ruang duduk dengan sofa krem" },
-  { nama: "Taman dan kolam", isi: "Kolam, pencahayaan luar, dan tanaman yang cocok dengan arah matahari kavling.", foto: "kolam", alt: "Kolam menyala saat senja" },
+  {
+    foto: "kavling", nama: { id: "Survei dan gambar", en: "Surveys and drawings" },
+    isi: { id: "Pengukuran kavling, denah, gambar 3D, dan hitungan biaya sebelum kontrak ditandatangani.", en: "Site measurement, floor plans, 3D drawings, and a cost estimate before you sign." },
+    alt: { id: "Benang ukur dan galian pondasi di kavling kosong", en: "String lines and foundation trenches on an empty plot" },
+  },
+  {
+    foto: "tetangga", nama: { id: "Perizinan", en: "Permits" },
+    isi: { id: "Pengurusan PBG dan penyesuaian desain dengan aturan pengelola perumahan.", en: "We handle the building permit (PBG) and adapt the design to estate rules." },
+    alt: { id: "Rumah kita di antara rumah lain di dalam perumahan", en: "The house among its neighbours in the estate" },
+  },
+  {
+    foto: "konstruksi", nama: { id: "Struktur dan bangunan", en: "Structure and construction" },
+    isi: { id: "Satu penanggung jawab di lapangan. Anda menerima laporan foto setiap pekan.", en: "One person in charge on site. You get a photo report every week." },
+    alt: { id: "Dinding batu dan lantai dua yang sedang dibangun", en: "Stone walls and the upper floor under construction" },
+  },
+  {
+    foto: "duduk", nama: { id: "Interior", en: "Interior" },
+    isi: { id: "Dapur, lemari, dan perabot dibuat mengikuti ukuran ruang yang sudah jadi.", en: "Kitchen, cabinets, and furniture made to fit the finished rooms." },
+    alt: { id: "Ruang duduk dengan sofa krem", en: "Living room with a cream sofa" },
+  },
+  {
+    foto: "kolam", nama: { id: "Taman dan kolam", en: "Garden and pool" },
+    isi: { id: "Kolam, pencahayaan luar, dan tanaman yang cocok dengan arah matahari kavling.", en: "Pool, outdoor lighting, and plants suited to how the sun crosses your plot." },
+    alt: { id: "Kolam menyala saat senja", en: "Pool glowing at dusk" },
+  },
 ];
 
 export default function Layanan({ gambar }: { gambar: string }) {
-  const [i, setI] = useState(2);
+  const { t } = useBahasa();
   return (
-    <section id="layanan" className="bg-white">
-      <div className="mx-auto grid max-w-[90rem] gap-10 px-5 py-24 md:px-10 md:py-32 lg:grid-cols-[7fr_5fr] lg:gap-16">
-        <div className="relative order-2 aspect-[4/3] self-end overflow-hidden bg-batu lg:order-1">
-          {LAYANAN.map((l, n) => (
-            <img key={l.nama} src={`${gambar}/${l.foto}.jpg`} alt={n === i ? l.alt : ""} aria-hidden={n !== i} loading="lazy" decoding="async"
-              className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${n === i ? "opacity-100" : "opacity-0"}`} />
+    <section id="layanan" className="bg-white pt-28 md:pt-38">
+      <div className="wadah">
+        <h2 className="judul judul-bagian judul-baris">{t({ id: "Satu tim dari gambar sampai kunci", en: "One team, from drawings to keys" })}</h2>
+        <ul className="mt-[clamp(3rem,5vw,6rem)] border-b border-tinta/20">
+          {LAYANAN.map((l) => (
+            <li key={l.nama.id} className="grid gap-x-[clamp(2rem,4vw,5rem)] gap-y-4 border-t border-tinta/20 py-8 md:grid-cols-[1fr_minmax(14rem,24vw)] md:grid-rows-[auto_1fr] lg:grid-rows-none lg:grid-cols-[5fr_4fr_minmax(16rem,22vw)] lg:py-10">
+              <h3 className="judul text-[clamp(1.6rem,2.5vw,3rem)]">{t(l.nama)}</h3>
+              <p className="max-w-[38ch] text-lg text-tinta/80 md:row-start-2 lg:row-start-auto">{t(l.isi)}</p>
+              <img src={`${gambar}/${l.foto}.jpg`} alt={t(l.alt)} loading="lazy" decoding="async" className="mt-2 aspect-[16/10] w-full object-cover md:row-span-2 md:mt-0 lg:row-span-1" />
+            </li>
           ))}
-        </div>
-        <div className="order-1 lg:order-2">
-          <h2 className="judul text-[clamp(2.1rem,3.6vw,3.4rem)]">Satu tim dari gambar sampai kunci</h2>
-          <ul className="mt-10">
-            {LAYANAN.map((l, n) => (
-              <li key={l.nama} className="border-t border-tinta/20 last:border-b">
-                <button type="button" aria-expanded={n === i} onClick={() => setI(n)} className="w-full cursor-pointer py-4 text-left">
-                  <span className={`judul block text-[1.35rem] ${n === i ? "" : "text-tinta/65 hover:text-tinta"}`}>{l.nama}</span>
-                  <span className={`grid transition-[grid-template-rows] duration-300 ${n === i ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                    <span className="overflow-hidden" aria-hidden={n !== i}><span className="block max-w-[44ch] pt-2">{l.isi}</span></span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </ul>
       </div>
     </section>
   );

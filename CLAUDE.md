@@ -1,10 +1,10 @@
-# Selasar: catatan untuk melanjutkan
+# Archava: catatan untuk melanjutkan
 
 Berkas ini merangkum percakapan sebelumnya supaya pekerjaan bisa diteruskan di VS Code. Balas dalam bahasa Indonesia santai (gua/lu).
 
 ## Tujuan
 
-Website Next.js untuk arsitek dan kontraktor fiktif bernama Selasar. Acuannya video TikTok berisi web kontraktor mewah: saat digulir, rumah dibangun dari tanah kosong, kamera masuk ke dalam, lalu keluar ke kolam.
+Website Next.js untuk arsitek dan kontraktor fiktif bernama Archava (sebelumnya Selasar, diganti atas permintaan pemilik). Acuannya video TikTok berisi web kontraktor mewah: saat digulir, rumah dibangun dari tanah kosong, kamera masuk ke dalam, lalu keluar ke kolam.
 
 ## Permintaan pemilik proyek
 

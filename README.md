@@ -1,4 +1,4 @@
-# Selasar
+# Archava
 
 Situs arsitek dan kontraktor (brand fiktif). Saat digulir, sebuah rumah modern dibangun dari kavling kosong di tengah perumahan, lalu kamera masuk ke ruang dalam dan berakhir di atas komplek saat senja.
 
@@ -17,6 +17,8 @@ npm run build && npm start
 ## Cara kerja animasinya
 
 Rumahnya dirender di Blender Cycles menjadi rangkaian gambar di `public/frame/0000.webp` dan seterusnya. `components/Pembangunan.tsx` menggambar frame yang sesuai dengan posisi scroll ke `<canvas>`.
+`blender/tanah.mjs` bisa menambahkan tekstur tanah ke frame 0–68 tanpa Blender. Frame yang sekarang belum memakainya.
+Hanya frame di sekitar posisi scroll yang dibongkar jadi gambar, dan itu dikerjakan di latar supaya guliran tidak tersendat.
 Frame dimuat dari yang jarang ke yang rapat, jadi halaman sudah bisa digulir sebelum semuanya selesai dimuat. Di HP atau koneksi lambat, hanya separuh frame yang dimuat.
 
 Untuk mengganti animasi, isi `public/frame` dengan gambar baru, lalu ubah jumlah dan ukurannya di `lib/frame.json`.
@@ -25,18 +27,21 @@ Untuk mengganti animasi, isi `public/frame` dengan gambar baru, lalu ubah jumlah
 
 | Mau mengubah | File |
 |---|---|
-| Nama tahap, bulan, dan teksnya | `lib/tahap.ts` |
+| Nama tahap dan bulannya | `lib/tahap.ts` |
 | Ruang di denah, ukuran, dan fotonya | `lib/denah.ts` |
 | Layanan dan bahan | `components/Layanan.tsx`, `components/Bahan.tsx` |
 | Panjang scroll | `md:h-[900svh]` di `components/Pembangunan.tsx` |
 | Titik fokus gambar di layar HP | `FOKUS` di `components/Pembangunan.tsx` |
-| Warna dan font | `app/globals.css` |
+| Warna, font, dan lebar isi | `app/globals.css` |
+
+Semua teks ditulis berpasangan, `{ id: "…", en: "…" }`. Tombol ganti bahasanya ada di header, dan pilihannya diingat di browser (`lib/bahasa.tsx`).
 
 ## Form konsultasi
 
 Salin `.env.example` menjadi `.env.local`, lalu isi `CONTACT_WEBHOOK_URL`. Isian form dikirim ke alamat itu sebagai JSON.
 Saat `npm run dev`, isian cukup muncul di terminal. Di produksi, form menolak kiriman sampai alamat ini diisi.
-Tambahkan pembatas laju (rate limit) sebelum situs dibuka untuk umum.
+Tiap alamat IP dibatasi 5 kiriman per 10 menit. Angkanya bisa diubah di `lib/batas.ts`.
+Catatannya disimpan di memori server, jadi cocok untuk satu server di belakang satu proxy (misalnya Nginx). Untuk hosting serverless atau beberapa server, pindahkan catatannya ke penyimpanan bersama seperti Redis.
 
 ## Sumber aset 3D
 

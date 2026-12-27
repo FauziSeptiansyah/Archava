@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { alamatIp, cekBatas } from "@/lib/batas";
 import { periksa, type IsianKonsultasi } from "@/lib/konsultasi";
 
 /** Meneruskan isian form ke CONTACT_WEBHOOK_URL (n8n, Make, Slack, CRM, dll). */
@@ -20,6 +21,13 @@ export async function POST(req: Request) {
   };
   const galat = periksa(isian);
   if (Object.keys(galat).length) return NextResponse.json({ pesan: "Periksa lagi isian form.", galat }, { status: 422 });
+
+  // Dihitung setelah isian lolos, supaya orang yang salah ketik tidak ikut kena batas.
+  const tunggu = cekBatas(alamatIp(req));
+  if (tunggu) {
+    const menit = Math.ceil(tunggu / 60);
+    return NextResponse.json({ pesan: `Terlalu banyak kiriman. Coba lagi ${menit} menit lagi.` }, { status: 429, headers: { "Retry-After": String(tunggu) } });
+  }
 
   const url = process.env.CONTACT_WEBHOOK_URL;
   if (!url) {

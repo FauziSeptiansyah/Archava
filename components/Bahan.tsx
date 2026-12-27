@@ -1,24 +1,29 @@
+"use client";
+
+import { useBahasa } from "@/lib/bahasa";
+
 const BAHAN = [
-  { foto: "travertin", nama: "Batu travertin", isi: "Dipasang per blok dengan lapisan mendatar, dari dinding luar sampai masuk ke ruang dalam." },
-  { foto: "kayu", nama: "Bilah kayu", isi: "Menyaring matahari sore di kamar atas tanpa menutup pandangan." },
-  { foto: "perunggu", nama: "Logam perunggu", isi: "Membingkai pintu masuk. Warnanya menua pelan-pelan dan tidak perlu dicat." },
+  { foto: "travertin", nama: { id: "Batu travertin", en: "Travertine" }, isi: { id: "Dipasang per blok dengan lapisan mendatar, dari dinding luar sampai masuk ke ruang dalam.", en: "Laid in horizontal blocks, from the outer walls through to the interior." } },
+  { foto: "kayu", nama: { id: "Bilah kayu", en: "Timber slats" }, isi: { id: "Menyaring matahari sore di kamar atas tanpa menutup pandangan.", en: "Filter the afternoon sun upstairs without blocking the view." } },
+  { foto: "perunggu", nama: { id: "Logam perunggu", en: "Bronze" }, isi: { id: "Membingkai pintu masuk. Warnanya menua pelan-pelan dan tidak perlu dicat.", en: "Frames the entrance. It ages slowly and never needs painting." } },
 ];
 
 export default function Bahan({ gambar }: { gambar: string }) {
+  const { t } = useBahasa();
   return (
-    <section id="bahan" className="bg-tinta text-white">
-      <div className="mx-auto max-w-[90rem] px-5 py-24 md:px-10 md:py-32">
-        <h2 className="judul max-w-[18ch] text-[clamp(2.1rem,4.2vw,4rem)]">Tiga bahan untuk seluruh rumah</h2>
-        <ul className="mt-12 grid gap-10 md:mt-16 md:grid-cols-[5fr_4fr_3fr] md:gap-5">
-          {BAHAN.map((b) => (
-            <li key={b.foto}>
-              <img src={`${gambar}/${b.foto}.jpg`} alt={`Tampak dekat ${b.nama.toLowerCase()} pada rumah`} loading="lazy" decoding="async" className="h-80 w-full object-cover md:h-[34rem]" />
-              <h3 className="judul mt-5 text-[1.4rem]">{b.nama}</h3>
-              <p className="mt-1.5 max-w-[40ch] text-white/80">{b.isi}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section id="bahan" className="bg-white">
+      <h2 className="judul judul-bagian judul-baris wadah pb-[clamp(2.5rem,4vw,4.5rem)] pt-28 md:pt-38">{t({ id: "Tiga bahan untuk seluruh rumah", en: "Three materials for the whole house" })}</h2>
+      <ul className="flex flex-col gap-1.5 md:h-[min(88svh,60rem)] md:flex-row">
+        {BAHAN.map((b, n) => (
+          <li key={b.foto} className="relative flex h-[30rem] flex-col justify-end overflow-hidden text-white transition-[flex-grow] duration-700 ease-out md:h-auto md:flex-1 motion-safe:lg:hover:grow-[1.45]">
+            <img src={`${gambar}/${b.foto}.jpg`} alt={`${t({ id: "Tampak dekat", en: "Close-up of" })} ${t(b.nama).toLowerCase()}`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+            <div className={`tirai relative px-(--tepi) pb-9 pt-28 md:pb-11 md:pr-6 ${n ? "md:pl-[clamp(1.5rem,2.4vw,3rem)]" : ""}`}>
+              <h3 className="judul text-[clamp(1.6rem,2.3vw,2.75rem)]">{t(b.nama)}</h3>
+              <p className="mt-3 max-w-[32ch] md:min-h-[6.3em] xl:min-h-[4.7em]">{t(b.isi)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

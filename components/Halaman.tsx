@@ -26,7 +26,7 @@ export default function Halaman({ pratinjau = false, gambar = "/gambar", frame =
         <Denah gambar={gambar} />
         <Layanan gambar={gambar} />
         <Bahan gambar={gambar} />
-        <Konsultasi pratinjau={pratinjau} />
+        <Konsultasi gambar={gambar} pratinjau={pratinjau} />
       </main>
     </>
   );

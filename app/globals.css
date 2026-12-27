@@ -3,7 +3,7 @@
 @import "@fontsource-variable/hanken-grotesk/index.css";
 
 @theme {
-  --color-batu: #dfe0df;
+  --color-batu: #e9ecec;
   --color-kolam: #0c3b42;
   --color-air: #2b9a9b;
   --color-tinta: #101a1c;
@@ -17,7 +17,17 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { font-family: var(--font-isi); color: var(--color-tinta); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 
-.judul { font-family: var(--font-judul); font-variation-settings: "wdth" 112; font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.judul { font-family: var(--font-judul); font-variation-settings: "wdth" 108; font-weight: 430; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+
+/* Lebar isi yang sama untuk header, animasi, dan semua section. */
+:root { --tepi: max(clamp(1.25rem, 4.5vw, 5.5rem), calc((100vw - 120rem) / 2 + 5.5rem)); }
+.wadah { padding-inline: var(--tepi); }
+.judul-bagian { font-size: clamp(2.1rem, 3.7vw, 4.4rem); max-width: 16ch; }
+.judul-baris { max-width: none; }
+/* Gelap di bawah gambar supaya teks putih tetap terbaca di atas teras yang terang. */
+.tirai { background: linear-gradient(to top, rgb(16 26 28 / 0.72), rgb(16 26 28 / 0.58) 48%, rgb(16 26 28 / 0)); }
+.tirai-atas { background: linear-gradient(to bottom, rgb(10 46 72 / 0.68), rgb(10 46 72 / 0.62) 42%, rgb(10 46 72 / 0)); }
+/* Untuk judul di langit: kosong di atas karena header sudah punya gradasinya sendiri. */
+.tirai-judul { background: linear-gradient(to bottom, rgb(10 46 72 / 0), rgb(10 46 72 / 0.44) 40%, rgb(10 46 72 / 0.36) 60%, rgb(10 46 72 / 0)); }
 
 :focus-visible { outline: 3px solid var(--color-lampu); outline-offset: 3px; }
-section[id] { scroll-margin-top: 4rem; }
