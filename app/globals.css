@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/hanken-grotesk/index.css";
+
+@theme {
+  --color-batu: #dfe0df;
+  --color-kolam: #0c3b42;
+  --color-air: #2b9a9b;
+  --color-tinta: #101a1c;
+  --color-lampu: #ffc682;
+  --font-judul: "Archivo Variable", system-ui, sans-serif;
+  --font-isi: "Hanken Grotesk Variable", system-ui, sans-serif;
+}
+
+html { background: var(--color-kolam); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { font-family: var(--font-isi); color: var(--color-tinta); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+.judul { font-family: var(--font-judul); font-variation-settings: "wdth" 112; font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+
+:focus-visible { outline: 3px solid var(--color-lampu); outline-offset: 3px; }
+section[id] { scroll-margin-top: 4rem; }
