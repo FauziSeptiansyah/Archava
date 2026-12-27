@@ -1,0 +1,100 @@
+name: Render rumah
+
+# Dijalankan manual. Hasilnya berupa artifact "gambar-*", bukan langsung masuk ke situs.
+on:
+  workflow_dispatch:
+    inputs:
+      isi:
+        description: "semua, atau nomor frame 0-240 dan nama foto yang dipisah spasi"
+        default: "16 144 192 makan"
+      lebar:
+        description: "Lebar gambar"
+        default: "1920"
+      sampel:
+        description: "Sampel per titik"
+        default: "64"
+
+permissions:
+  contents: read
+
+env:
+  BLENDER: "5.3.1"
+  BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+
+jobs:
+  siapkan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      bagian: ${{ steps.bagi.outputs.bagian }}
+      kunci: ${{ steps.bagi.outputs.kunci }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: bagi
+        env:
+          ISI: ${{ inputs.isi }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          isi = os.environ["ISI"].split()
+          foto = "portal duduk makan teras kolam travertin kayu perunggu tetangga konstruksi kavling komplek".split()
+          if isi == ["semua"]: isi = [str(i) for i in range(241)] + foto
+          for n in isi:
+              if n not in foto and not (re.fullmatch(r"\d{1,3}", n) and int(n) <= 240): raise SystemExit(f"nama tidak dikenal: {n!r}")
+          k = min(20, len(isi))
+          print("bagian=" + json.dumps([{"no": i, "isi": " ".join(isi[i::k])} for i in range(k)]))
+          PY
+          echo "kunci=render-$BLENDER-${{ hashFiles('blender/siapkan.py') }}" >> "$GITHUB_OUTPUT"
+      - id: simpanan
+        uses: actions/cache@v6
+        with:
+          path: |
+            alat
+            blender/aset
+          key: ${{ steps.bagi.outputs.kunci }}
+      - if: steps.simpanan.outputs.cache-hit != 'true'
+        run: |
+          f="blender-$BLENDER-linux-x64.tar.xz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://download.blender.org/release/Blender${BLENDER%.*}/$f"
+          echo "$BLENDER_SHA256  $RUNNER_TEMP/$f" | sha256sum -c
+          mkdir -p alat && tar -xJf "$RUNNER_TEMP/$f" -C alat --strip-components=1
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install pillow
+          "$RUNNER_TEMP/py/bin/python" blender/siapkan.py
+
+  render:
+    needs: siapkan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        bagian: ${{ fromJSON(needs.siapkan.outputs.bagian) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            alat
+            blender/aset
+          key: ${{ needs.siapkan.outputs.kunci }}
+          fail-on-cache-miss: true
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
+      - env:
+          ISI: ${{ matrix.bagian.isi }}
+          LEBAR: ${{ inputs.lebar }}
+          SAMPEL: ${{ inputs.sampel }}
+        run: |
+          set -o pipefail
+          read -ra isi <<< "$ISI"
+          alat/blender -b --factory-startup --python-exit-code 1 -P blender/render.py -- hasil "$LEBAR" "$SAMPEL" 0.03 "${isi[@]}" | grep --line-buffered -E '@@|Error|Traceback|File'
+          for n in "${isi[@]}"; do [[ $n =~ ^[0-9]+$ ]] && n=$(printf %04d "$((10#$n))"); test -s "hasil/$n.png"; done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gambar-${{ matrix.bagian.no }}
+          path: hasil/*.png
+          compression-level: 0
+          retention-days: 7

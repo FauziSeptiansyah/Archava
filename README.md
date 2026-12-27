@@ -47,3 +47,5 @@ Catatannya disimpan di memori server, jadi cocok untuk satu server di belakang s
 
 Perabot dan sebagian tekstur berasal dari Poly Haven (CC0). Rumah, tetangga, tanaman, dan taman dibuat khusus untuk proyek ini.
 File Blender-nya berupa skrip Python di folder `blender`.
+
+Untuk merender ulang tanpa membebani komputer sendiri, jalankan workflow "Render rumah" di tab Actions GitHub. Hasilnya bisa diunduh sebagai artifact, lalu dikompres ke `public/frame`.

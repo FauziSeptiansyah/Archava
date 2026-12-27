@@ -1,4 +1,4 @@
-// Salinan jalur kamera dari kamera.py dan seri.py, supaya frame bisa diolah tanpa Blender.
+// Salinan jalur kamera dari kamera.py dan render.py, supaya frame bisa diolah tanpa Blender.
 const K = [
   [0.00, [-15, -28, 7.6], [1, 0, 6.6], 28], [0.14, [-17, -21, 8], [0, 2, 2.4], 30], [0.30, [-9, -23, 6], [2, 2, 3.2], 30], [0.44, [14, -23, 9], [2, 2, 3.8], 30],
   [0.56, [17, -21, 4], [1, 1, 3.4], 28], [0.63, [-4, -17, 2.0], [-4, 0, 3.6], 26], [0.70, [-4, -5, 1.9], [-3.6, 4, 2.7], 22], [0.75, [-2.9, 0.9, 1.85], [3.0, 4.6, 1.5], 20],

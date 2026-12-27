@@ -1,7 +1,7 @@
 import bpy, sys, os, math, time, numpy as np
 from mathutils import Vector, Euler
-sys.path.insert(0, "/home/claude/render"); from tanaman import *
-R = "/home/claude/render/"
+R = os.path.dirname(os.path.abspath(__file__)) + "/"; ASET = R + "aset/"
+sys.path.insert(0, R); from tanaman import *
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene; C = S.collection; rng = np.random.default_rng(3)
 
@@ -15,7 +15,7 @@ def nd(N, k, **a):
         else: setattr(x, q, v)
     return x
 def gambar(p, warna=True):
-    i = bpy.data.images.load(R + "tex/" + p + ".png", check_existing=True)
+    i = bpy.data.images.load(ASET + "tex/" + p + ".png", check_existing=True)
     if not warna: i.colorspace_settings.name = "Non-Color"
     return i
 def foto(n, tex, uk, tint=(1, 1, 1), kasar=None, bump=0.15, putar=0, kontras=None, metal=0):
@@ -74,6 +74,8 @@ def nyala(n, w, k):
 def tanah_mat(n, a, c):
     m, t, N, L, b = mat(n); g = nd(N, "ShaderNodeNewGeometry"); n1 = nd(N, "ShaderNodeTexNoise", i_Scale=0.35, i_Detail=12, i_Roughness=0.68); n2 = nd(N, "ShaderNodeTexNoise", i_Scale=7, i_Detail=10, i_Roughness=0.75); L.new(g.outputs["Position"], n1.inputs[0]); L.new(g.outputs["Position"], n2.inputs[0])
     x = nd(N, "ShaderNodeMath", operation="MULTIPLY_ADD"); x.inputs[1].default_value = 0.55; L.new(n1.outputs[0], x.inputs[0]); q = nd(N, "ShaderNodeMath", operation="MULTIPLY"); q.inputs[1].default_value = 0.45; L.new(n2.outputs[0], q.inputs[0]); L.new(q.outputs[0], x.inputs[2])
+    # butiran halus supaya permukaan tidak polos dari dekat
+    hl = nd(N, "ShaderNodeTexNoise", i_Scale=38, i_Detail=6, i_Roughness=0.8); L.new(g.outputs["Position"], hl.inputs[0]); hk = nd(N, "ShaderNodeMath", operation="MULTIPLY_ADD"); hk.inputs[1].default_value = 0.3; hk.inputs[2].default_value = -0.15; L.new(hl.outputs[0], hk.inputs[0]); xx = nd(N, "ShaderNodeMath", operation="ADD"); L.new(x.outputs[0], xx.inputs[0]); L.new(hk.outputs[0], xx.inputs[1]); x = xx
     r = nd(N, "ShaderNodeValToRGB"); r.color_ramp.elements[0].position = 0.36; r.color_ramp.elements[1].position = 0.64; r.color_ramp.elements[0].color = (*a, 1); r.color_ramp.elements[1].color = (*c, 1); L.new(x.outputs[0], r.inputs[0]); L.new(r.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 1
     bp = nd(N, "ShaderNodeBump", i_Strength=0.9, i_Distance=0.09); L.new(x.outputs[0], bp.inputs["Height"]); L.new(bp.outputs[0], b.inputs["Normal"]); return m
 def kain_mat(n, w):
@@ -84,7 +86,7 @@ M = dict(
     kayu=foto("kayu", "wall.walnut", 1.1, (0.72, 0.70, 0.66), None, 0.1), oak=foto("oak", "wall.oak", 1.2, (1.12, 1.14, 1.12), None, 0.1), lantaikayu=foto("lk", "floor.oak", 2.0, (1.0, 0.86, 0.7), 0.42, 0.08),
     hitam=polos("hitam", (0.022, 0.02, 0.018), 0.38, 0.75), perunggu=polos("perunggu", (0.16, 0.095, 0.05), 0.36, 0.9), kaca=kaca_mat(), air=air_mat(), mosaik=foto("mosaik", "floor.stone", 0.9, (0.30, 0.62, 0.68), 0.35, 0.1),
     tanah=tanah_mat("tanah", (0.085, 0.052, 0.032), (0.235, 0.155, 0.10)), galian=tanah_mat("galian", (0.05, 0.028, 0.016), (0.10, 0.058, 0.034)), linen=polos("linen", (0.74, 0.69, 0.61), 0.95), boucle=kain_mat("boucle", (0.66, 0.60, 0.52)), karpet=foto("karpet", "floor.carpet-wool", 0.8, (0.95, 0.9, 0.82), 0.95, 0.6),
-    lampu=nyala("lampu", (1, 0.72, 0.42), 1), marmer=polos("marmer", (0.72, 0.7, 0.67), 0.18), api=nyala("api", (1, 0.38, 0.08), 1), putihcat=polos("cat", (0.8, 0.77, 0.72), 0.7),
+    lampu=nyala("lampu", (1, 0.72, 0.42), 1), marmer=polos("marmer", (0.72, 0.7, 0.67), 0.18), api=nyala("api", (1, 0.38, 0.08), 1), kerikil=polos("kerikil", (0.27, 0.215, 0.165), 0.95), putihcat=polos("cat", (0.8, 0.77, 0.72), 0.7),
     kulit=foto("kulit", "wall.plaster-white", 0.5, (0.42, 0.36, 0.29), 0.95, 1.0), batangpalem=foto("bp", "wall.plaster-white", 0.6, (0.62, 0.55, 0.45), 0.95, 1.0), aspal=tanah_mat("aspal", (0.035, 0.07, 0.014), (0.085, 0.14, 0.032)),
 )
 M["d_zaitun"] = daun_mat("d1", (0.075, 0.105, 0.04), (0.19, 0.23, 0.11), 0.4); M["d_rindang"] = daun_mat("d2", (0.04, 0.09, 0.016), (0.13, 0.2, 0.045), 0.45); M["d_palem"] = daun_mat("d3", (0.04, 0.085, 0.016), (0.13, 0.17, 0.045), 0.25, 0.35); M["d_pagar"] = daun_mat("d4", (0.028, 0.07, 0.014), (0.085, 0.15, 0.03)); M["d_rumput"] = daun_mat("d5", (0.045, 0.095, 0.014), (0.115, 0.17, 0.035), 0.4, 0.5); M["d_hias"] = daun_mat("d6", (0.09, 0.12, 0.04), (0.27, 0.25, 0.11), 0.3, 0.5)
@@ -136,9 +138,10 @@ def cahaya(loc, uk, w, warna=(1, 0.80, 0.60), rot=(0, 0, 0), jenis="AREA"):
     else: l.shadow_soft_size = uk
     o = bpy.data.objects.new("l", l); o.location = loc; o.rotation_euler = rot; o.visible_camera = False; o.visible_glossy = False; C.objects.link(o); LAMPU.append((l, w)); return o
 GLB = {}
+MODEL = {"chair.arm-modern": "modern_arm_chair_01", "chair.dining": "dining_chair_02", "table.side-low": "side_table_01", "decor.vase-ceramic": "ceramic_vase_01", "plant.floor-tall": "potted_plant_01", "plant.floor-02": "potted_plant_02", "outdoor.table-set": "outdoor_table_chair_set_01"}
 def benda(n, loc, rz=0, s=1.0, a=0.55, b=0.56):
     if n not in GLB:
-        sb = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=R + f"glb/{n}.glb"); baru = [o for o in bpy.data.objects if o not in sb]; GLB[n] = [(o.data, o.matrix_world.copy()) for o in baru if o.type == "MESH"]
+        sb = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=ASET + f"model/{MODEL[n]}/{MODEL[n]}.gltf"); baru = [o for o in bpy.data.objects if o not in sb]; GLB[n] = [(o.data, o.matrix_world.copy()) for o in baru if o.type == "MESH"]
         for o in baru: bpy.data.objects.remove(o)
     e = bpy.data.objects.new(n, None); C.objects.link(e); e.location = loc; e.rotation_euler[2] = rz; e.scale = (s,) * 3
     for me, mw in GLB[n]: o = bpy.data.objects.new(n, me); C.objects.link(o); o.parent = e; o.matrix_local = mw; anim(o, a, b, "muncul")

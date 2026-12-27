@@ -56,7 +56,7 @@ def sofa(x1, x2, y1, y2, sandar):
         s = dict(U=(q[0] + .02, q[1] - .02, y2 - 0.26, y2 - 0.02), B=(x1 + 0.02, x1 + 0.26, q[2] + .02, q[3] - .02))[sandar]; in_(kotak(*s, F + 0.44, F + 0.84, "boucle", 0.09, seg=5))
 sofa(1.0, 4.8, 4.2, 5.2, "U"); sofa(0.0, 1.0, 1.9, 5.2, "B")
 in_(kotak(2.2, 3.7, 2.5, 3.4, F + 0.30, F + 0.36, "marmer", 0.02)); in_(kotak(2.35, 3.55, 2.65, 3.25, F + 0.02, F + 0.30, "kayu", 0.01))
-benda("chair.arm-modern", (5.5, 2.4, F + 0.02), math.radians(100)); benda("chair.arm-modern", (5.5, 3.7, F + 0.02), math.radians(80)); benda("decor.vase-ceramic", (2.6, 2.95, F + 0.36), 0, 0.8); benda("table.side-low", (-0.4, 1.3, F), 0, 0.9)
+benda("chair.arm-modern", (5.5, 2.4, F + 0.02), math.radians(280)); benda("chair.arm-modern", (5.5, 3.7, F + 0.02), math.radians(260)); benda("decor.vase-ceramic", (2.6, 2.95, F + 0.36), 0, 0.8); benda("table.side-low", (-0.4, 1.3, F), 0, 0.9)
 benda("plant.floor-tall", (-0.8, 7.9, F), 0.5, 1.5); benda("plant.floor-02", (7.6, 0.9, F), 1, 1.4); benda("plant.floor-tall", (-2.6, 7.7, F), 1.5, 1.7)
 # dinding perapian
 in_(kotak(8.55, 9.0, 0.6, 8.6, F, H1 - 0.05, "kayu", 0.004)); in_(kotak(8.5, 8.56, 2.0, 5.0, F + 0.55, F + 0.95, "hitam", 0.004)); in_(kotak(8.49, 8.52, 2.2, 4.8, F + 0.62, F + 0.72, "api", 0.03)); in_(kotak(8.2, 8.56, 1.4, 6.0, F + 0.28, F + 0.42, "travl", 0.01)); in_(kotak(8.5, 8.55, 2.4, 4.6, F + 1.3, F + 2.5, "hitam", 0.004))
