@@ -55,12 +55,15 @@ jobs:
             alat
             blender/aset
           key: ${{ steps.bagi.outputs.kunci }}
+          restore-keys: render-${{ env.BLENDER }}-
       - if: steps.simpanan.outputs.cache-hit != 'true'
         run: |
-          f="blender-$BLENDER-linux-x64.tar.xz"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://download.blender.org/release/Blender${BLENDER%.*}/$f"
-          echo "$BLENDER_SHA256  $RUNNER_TEMP/$f" | sha256sum -c
-          mkdir -p alat && tar -xJf "$RUNNER_TEMP/$f" -C alat --strip-components=1
+          if [ ! -x alat/blender ]; then
+            f="blender-$BLENDER-linux-x64.tar.xz"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://download.blender.org/release/Blender${BLENDER%.*}/$f"
+            echo "$BLENDER_SHA256  $RUNNER_TEMP/$f" | sha256sum -c
+            mkdir -p alat && tar -xJf "$RUNNER_TEMP/$f" -C alat --strip-components=1
+          fi
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install pillow
           "$RUNNER_TEMP/py/bin/python" blender/siapkan.py
 
