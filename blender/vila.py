@@ -60,9 +60,9 @@ def daun_mat(n, a, c, tembus=0.35, kasar=0.42, kab=True):
     tr = nd(N, "ShaderNodeBsdfTranslucent"); gm = nd(N, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); gm.inputs[0].default_value = 1; gm.inputs[7].default_value = (1.5, 1.6, 0.55, 1); L.new(hs.outputs[0], gm.inputs[6]); L.new(gm.outputs[2], tr.inputs[0])
     x = nd(N, "ShaderNodeMixShader"); x.inputs[0].default_value = tembus; L.new(b.outputs[0], x.inputs[1]); L.new(tr.outputs[0], x.inputs[2]); o = next(q for q in N if q.type == "OUTPUT_MATERIAL"); L.new(x.outputs[0], o.inputs[0])
     return kabut(m) if kab else m
-def kaca_mat():
-    m, t, N, L, b = mat("kaca"); N.remove(b); tr = nd(N, "ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.93, 0.96, 0.95, 1); gl = nd(N, "ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0
-    fr = nd(N, "ShaderNodeFresnel", i_IOR=1.55); lp = nd(N, "ShaderNodeLightPath"); su = nd(N, "ShaderNodeMath", operation="SUBTRACT"); su.inputs[0].default_value = 1; L.new(lp.outputs["Is Shadow Ray"], su.inputs[1]); mu = nd(N, "ShaderNodeMath", operation="MULTIPLY"); L.new(fr.outputs[0], mu.inputs[0]); L.new(su.outputs[0], mu.inputs[1]); m2 = nd(N, "ShaderNodeMath", operation="MULTIPLY"); m2.inputs[1].default_value = 1.6; m2.use_clamp = True; L.new(mu.outputs[0], m2.inputs[0])
+def kaca_mat(nama="kaca", pantul=1.6):
+    m, t, N, L, b = mat(nama); N.remove(b); tr = nd(N, "ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.93, 0.96, 0.95, 1); gl = nd(N, "ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0
+    fr = nd(N, "ShaderNodeFresnel", i_IOR=1.55); lp = nd(N, "ShaderNodeLightPath"); su = nd(N, "ShaderNodeMath", operation="SUBTRACT"); su.inputs[0].default_value = 1; L.new(lp.outputs["Is Shadow Ray"], su.inputs[1]); mu = nd(N, "ShaderNodeMath", operation="MULTIPLY"); L.new(fr.outputs[0], mu.inputs[0]); L.new(su.outputs[0], mu.inputs[1]); m2 = nd(N, "ShaderNodeMath", operation="MULTIPLY"); m2.inputs[1].default_value = pantul; m2.use_clamp = True; L.new(mu.outputs[0], m2.inputs[0])
     x = nd(N, "ShaderNodeMixShader"); L.new(m2.outputs[0], x.inputs[0]); L.new(tr.outputs[0], x.inputs[1]); L.new(gl.outputs[0], x.inputs[2]); L.new(x.outputs[0], next(q for q in N if q.type == "OUTPUT_MATERIAL").inputs[0]); return m
 def air_mat():
     m, t, N, L, b = mat("air"); N.remove(b); tr = nd(N, "ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.42, 0.8, 0.84, 1); gl = nd(N, "ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0
@@ -84,7 +84,7 @@ M = dict(
     trav=travertin("trav", (0.50, 0.42, 0.33), (0.74, 0.67, 0.57)), travl=travertin("travl", (0.52, 0.46, 0.38), (0.72, 0.66, 0.58), 0.4),
     putih=foto("putih", "wall.plaster-white", 5.5, (1.55, 1.5, 1.42), 0.85, 0.05), beton=foto("beton", "wall.concrete", 2.4, (0.9, 0.9, 0.88), None, 0.12),
     kayu=foto("kayu", "wall.walnut", 1.1, (0.72, 0.70, 0.66), None, 0.1), oak=foto("oak", "wall.oak", 1.2, (1.12, 1.14, 1.12), None, 0.1), lantaikayu=foto("lk", "floor.oak", 2.0, (1.0, 0.86, 0.7), 0.42, 0.08),
-    hitam=polos("hitam", (0.022, 0.02, 0.018), 0.38, 0.75), perunggu=polos("perunggu", (0.16, 0.095, 0.05), 0.36, 0.9), kaca=kaca_mat(), air=air_mat(), mosaik=foto("mosaik", "floor.stone", 0.9, (0.30, 0.62, 0.68), 0.35, 0.1),
+    hitam=polos("hitam", (0.022, 0.02, 0.018), 0.38, 0.75), perunggu=polos("perunggu", (0.16, 0.095, 0.05), 0.36, 0.9), kaca=kaca_mat(), kacatangga=kaca_mat("kacatangga", 0.35), air=air_mat(), mosaik=foto("mosaik", "floor.stone", 0.9, (0.30, 0.62, 0.68), 0.35, 0.1),
     tanah=tanah_mat("tanah", (0.085, 0.052, 0.032), (0.235, 0.155, 0.10)), galian=tanah_mat("galian", (0.05, 0.028, 0.016), (0.10, 0.058, 0.034)), linen=polos("linen", (0.74, 0.69, 0.61), 0.95), boucle=kain_mat("boucle", (0.66, 0.60, 0.52)), karpet=foto("karpet", "floor.carpet-wool", 0.8, (0.95, 0.9, 0.82), 0.95, 0.6),
     lampu=nyala("lampu", (1, 0.72, 0.42), 1), marmer=polos("marmer", (0.72, 0.7, 0.67), 0.18), api=nyala("api", (1, 0.38, 0.08), 1), kerikil=polos("kerikil", (0.17, 0.125, 0.09), 0.95), putihcat=polos("cat", (0.8, 0.77, 0.72), 0.7),
     kulit=foto("kulit", "wall.plaster-white", 0.5, (0.42, 0.36, 0.29), 0.95, 1.0), batangpalem=foto("bp", "wall.plaster-white", 0.6, (0.62, 0.55, 0.45), 0.95, 1.0), aspal=tanah_mat("aspal", (0.035, 0.07, 0.014), (0.085, 0.14, 0.032)),

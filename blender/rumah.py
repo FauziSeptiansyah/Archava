@@ -39,12 +39,12 @@ for i in range(5): x = -1.42 + i * 1.98; anim(kotak(x, x + 1.95, -2.92, -2.905, 
 anim(kotak(-1.45, 8.45, -2.945, -2.88, S1, S1 + 0.07, "hitam", 0.003), 0.56, 0.57, "muncul")
 # tirai linen di atas
 def tirai(x1, x2, y, z1, z2, a=0.56, b=0.57):
-    n = int((x2 - x1) * 60); u = np.linspace(x1, x2, n); w = y + 0.045 * np.sin(u * 42) + 0.015 * np.sin(u * 17 + 1); v = np.concatenate([np.stack([u, w, np.full(n, z1)], 1), np.stack([u, y + (w - y) * 0.75, np.full(n, z2)], 1)]); i = np.arange(n - 1)[:, None]
-    anim(obj("tirai", buat_mesh("tirai", v, np.concatenate([i, i + 1, i + n + 1, i + n], 1), M["linen"], halus=True)), a, b, "muncul")
+    n = int((x2 - x1) * 60); u = np.linspace(x1, x2, n); w = y + 0.045 * np.sin(u * 42) + 0.015 * np.sin(u * 17 + 1); v = np.concatenate([np.stack([u, w, np.full(n, z1 - z2)], 1), np.stack([u, y + (w - y) * 0.75, np.zeros(n)], 1)]); i = np.arange(n - 1)[:, None]
+    anim(obj("tirai", buat_mesh("tirai", v, np.concatenate([i, i + 1, i + n + 1, i + n], 1), M["linen"], halus=True), (0, 0, z2)), a, b, "muncul")  # turun dari rel
 tirai(8.9, 10.6, -2.05, S1, H2 - 0.05); tirai(13.2, 14.7, -2.05, S1, H2 - 0.05); tirai(-1.4, 0.4, -0.55, S1, H2 - 0.05); tirai(6.6, 8.4, -0.55, S1, H2 - 0.05); tirai(-1.3, -0.5, 0.35, F, H1 - 0.06); tirai(8.2, 8.9, 0.35, F, H1 - 0.06)
 # ---------- tangga melayang ----------
 for i in range(19): anim(kotak(-5.95, -4.75, 1.2 + i * 0.19 * 1.0, 1.2 + i * 0.19 + 0.27, F + (i + 1) * 0.18, F + (i + 1) * 0.18 + 0.06, "oak", 0.006), 0.53 + i * 0.001, 0.55 + i * 0.001, "muncul")
-anim(kotak(-4.745, -4.73, 1.2, 5.0, F + 0.1, F + 4.4, "kaca", 0), 0.56, 0.57, "muncul")
+anim(kotak(-4.745, -4.73, 1.2, 5.0, F + 0.1, F + 4.4, "kacatangga", 0), 0.56, 0.57, "muncul")
 # ---------- isi ruang duduk ----------
 def in_(o): return anim(o, 0.555, 0.565, "muncul")
 in_(kotak(0.2, 6.2, 1.5, 5.1, F, F + 0.02, "karpet", 0))
