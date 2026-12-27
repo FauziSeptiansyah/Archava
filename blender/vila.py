@@ -62,7 +62,10 @@ def daun_mat(n, a, c, tembus=0.35, kasar=0.42, kab=True):
     return kabut(m) if kab else m
 def kaca_mat(nama="kaca", pantul=1.6):
     m, t, N, L, b = mat(nama); N.remove(b); tr = nd(N, "ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.93, 0.96, 0.95, 1); gl = nd(N, "ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0
-    fr = nd(N, "ShaderNodeFresnel", i_IOR=1.55); lp = nd(N, "ShaderNodeLightPath"); su = nd(N, "ShaderNodeMath", operation="SUBTRACT"); su.inputs[0].default_value = 1; L.new(lp.outputs["Is Shadow Ray"], su.inputs[1]); mu = nd(N, "ShaderNodeMath", operation="MULTIPLY"); L.new(fr.outputs[0], mu.inputs[0]); L.new(su.outputs[0], mu.inputs[1]); m2 = nd(N, "ShaderNodeMath", operation="MULTIPLY"); m2.inputs[1].default_value = pantul; m2.use_clamp = True; L.new(mu.outputs[0], m2.inputs[0])
+    fr = nd(N, "ShaderNodeFresnel")
+    # node Fresnel membalik IOR di sisi belakang, jadi dibalik lagi supaya lembar kaca tidak memantul total di sudut miring
+    ge = nd(N, "ShaderNodeNewGeometry"); ib = nd(N, "ShaderNodeMath", operation="MULTIPLY_ADD"); ib.inputs[1].default_value = 1 / 1.55 - 1.55; ib.inputs[2].default_value = 1.55; L.new(ge.outputs["Backfacing"], ib.inputs[0]); L.new(ib.outputs[0], fr.inputs["IOR"])
+    lp = nd(N, "ShaderNodeLightPath"); su = nd(N, "ShaderNodeMath", operation="SUBTRACT"); su.inputs[0].default_value = 1; L.new(lp.outputs["Is Shadow Ray"], su.inputs[1]); mu = nd(N, "ShaderNodeMath", operation="MULTIPLY"); L.new(fr.outputs[0], mu.inputs[0]); L.new(su.outputs[0], mu.inputs[1]); m2 = nd(N, "ShaderNodeMath", operation="MULTIPLY"); m2.inputs[1].default_value = pantul; m2.use_clamp = True; L.new(mu.outputs[0], m2.inputs[0])
     x = nd(N, "ShaderNodeMixShader"); L.new(m2.outputs[0], x.inputs[0]); L.new(tr.outputs[0], x.inputs[1]); L.new(gl.outputs[0], x.inputs[2]); L.new(x.outputs[0], next(q for q in N if q.type == "OUTPUT_MATERIAL").inputs[0]); return m
 def air_mat():
     m, t, N, L, b = mat("air"); N.remove(b); tr = nd(N, "ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.42, 0.8, 0.84, 1); gl = nd(N, "ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0
