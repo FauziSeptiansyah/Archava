@@ -17,7 +17,6 @@ npm run build && npm start
 ## Cara kerja animasinya
 
 Rumahnya dirender di Blender Cycles menjadi rangkaian gambar di `public/frame/0000.webp` dan seterusnya. `components/Pembangunan.tsx` menggambar frame yang sesuai dengan posisi scroll ke `<canvas>`.
-`blender/tanah.mjs` bisa menambahkan tekstur tanah ke frame 0–68 tanpa Blender. Frame yang sekarang belum memakainya.
 Hanya frame di sekitar posisi scroll yang dibongkar jadi gambar, dan itu dikerjakan di latar supaya guliran tidak tersendat.
 Frame dimuat dari yang jarang ke yang rapat, jadi halaman sudah bisa digulir sebelum semuanya selesai dimuat. Di HP atau koneksi lambat, hanya separuh frame yang dimuat.
 
@@ -30,7 +29,7 @@ Untuk mengganti animasi, isi `public/frame` dengan gambar baru, lalu ubah jumlah
 | Nama tahap dan bulannya | `lib/tahap.ts` |
 | Ruang di denah, ukuran, dan fotonya | `lib/denah.ts` |
 | Layanan dan bahan | `components/Layanan.tsx`, `components/Bahan.tsx` |
-| Panjang scroll | `md:h-[900svh]` di `components/Pembangunan.tsx` |
+| Panjang scroll | `md:h-[1560svh]` di `components/Pembangunan.tsx` |
 | Titik fokus gambar di layar HP | `FOKUS` di `components/Pembangunan.tsx` |
 | Warna, font, dan lebar isi | `app/globals.css` |
 

@@ -22,20 +22,19 @@ Website Next.js untuk arsitek dan kontraktor fiktif bernama Archava (sebelumnya 
 - `lib/denah.ts`, `components/Denah.tsx`: denah interaktif, ukurannya sama dengan model 3D.
 - `components/Layanan.tsx`, `Bahan.tsx`, `Konsultasi.tsx`: section lain.
 - `app/api/konsultasi/route.ts`: meneruskan isian form ke `CONTACT_WEBHOOK_URL`.
-- `blender/`: skrip Python (Blender 5.3, Cycles) pembuat modelnya. Path di dalamnya masih menunjuk ke folder kerja lama, dan berkas tekstur serta perabotnya tidak ikut disertakan.
+- `public/frame/kecil`: frame genap saja, lebar 1280, untuk HP dan koneksi lambat.
+- `blender/`: skrip Python (Blender 5.3, Cycles) pembuat modelnya. Tekstur dan perabot diunduh oleh `blender/siapkan.py`. `blender/waktu.py` mengatur jumlah frame dan kecepatan kamera.
+- `.github/workflows/render.yml`: merender di GitHub Actions, dijalankan manual. Hasilnya diunduh dari artifact, lalu diubah dengan `node blender/kompres.mjs <folder PNG> public`.
 
 ## Status
 
 - Kode, layout, form, dan versi HP selesai. Animasi scroll dan tampilan HP sudah diuji di browser. `npm run build` lolos.
-- Animasi berisi 121 frame, sudah lengkap.
-- Tidak perlu memasang Blender atau merender di komputer ini. Tidak perlu crossfade antar-frame, karena akan membuat gambar berbayang.
-- Foto di `public/gambar` sudah final.
+- Animasi berisi 429 frame 1920x1080. Kalau jumlahnya berubah, sesuaikan juga `lib/frame.json`, rentang di `lib/tahap.ts`, `FOKUS`, dan tinggi section di `components/Pembangunan.tsx`.
+- Render dikerjakan di GitHub Actions, bukan di komputer ini. Tidak perlu crossfade antar-frame, karena akan membuat gambar berbayang.
 
 ## Yang masih perlu dikerjakan
 
-1. Inisialisasi git dan commit pertama.
-2. Pembatas laju untuk `app/api/konsultasi/route.ts`.
-3. Isi `CONTACT_WEBHOOK_URL` di `.env.local`, lalu coba kirim form ke alamat sungguhan.
+1. Isi `CONTACT_WEBHOOK_URL` di `.env.local`, lalu coba kirim form ke alamat sungguhan.
 
 ## Aturan desain
 

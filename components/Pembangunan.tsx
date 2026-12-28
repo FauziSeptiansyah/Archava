@@ -9,7 +9,7 @@ import { useBahasa } from "@/lib/bahasa";
 import { TAHAP, tahapAktif } from "@/lib/tahap";
 
 /** Titik fokus mendatar (0–1) saat gambar dipotong di layar tegak. */
-const FOKUS: [number, number][] = [[0, 0.42], [0.3, 0.5], [0.5, 0.5], [0.62, 0.5], [0.72, 0.5], [0.8, 0.52], [0.92, 0.5], [1, 0.52]];
+const FOKUS: [number, number][] = [[0, 0.42], [0.21, 0.5], [0.555, 0.5], [0.644, 0.52], [0.879, 0.5], [1, 0.52]];
 
 function fokusDi(p: number) {
   for (let i = 1; i < FOKUS.length; i++) {
@@ -110,7 +110,7 @@ export default function Pembangunan({ frame }: { frame: string }) {
       });
       const h = pembuka.current;
       if (h) {
-        const k = Math.min(1, p / 0.05);
+        const k = Math.min(1, p / 0.019);
         h.style.opacity = String(1 - k);
         h.style.transform = `translateY(${-k * 60}px)`;
         h.style.visibility = k >= 1 ? "hidden" : "visible";
@@ -146,7 +146,7 @@ export default function Pembangunan({ frame }: { frame: string }) {
       const i = antre.shift();
       if (i === undefined || batal) return;
       try {
-        const jawab = await fetch(alamatFrame(frame, i));
+        const jawab = await fetch(alamatFrame(hemat ? `${frame}/kecil` : frame, i));
         if (!jawab.ok) throw new Error(String(jawab.status));
         berkas[i] = await jawab.blob();
         if (batal) return;
@@ -169,7 +169,7 @@ export default function Pembangunan({ frame }: { frame: string }) {
   }, [frame]);
 
   return (
-    <section id="awal" ref={bagian} aria-label={t({ id: "Empat belas bulan pembangunan", en: "Fourteen months of construction" })} className="relative h-[700svh] bg-kolam motion-reduce:h-svh md:h-[900svh]">
+    <section id="awal" ref={bagian} aria-label={t({ id: "Empat belas bulan pembangunan", en: "Fourteen months of construction" })} className="relative h-[1100svh] bg-kolam motion-reduce:h-svh md:h-[1560svh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <div className="relative size-full">
           <canvas ref={kanvas} role="img" aria-label={t({ id: "Animasi rumah modern yang dibangun dari kavling kosong di tengah perumahan sampai siap huni", en: "Animation of a modern house being built, from an empty plot in a residential estate to move-in ready" })}

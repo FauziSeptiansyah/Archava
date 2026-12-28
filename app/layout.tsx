@@ -17,7 +17,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id">
       <head>
-        <link rel="preload" as="fetch" href="/frame/0000.webp" crossOrigin="anonymous" />
+        <link rel="preload" as="fetch" href="/frame/0000.webp" crossOrigin="anonymous" media="(min-width: 640px)" />
+        <link rel="preload" as="fetch" href="/frame/kecil/0000.webp" crossOrigin="anonymous" media="(max-width: 639.98px)" />
       </head>
       <body><PenyediaBahasa>{children}</PenyediaBahasa></body>
     </html>
