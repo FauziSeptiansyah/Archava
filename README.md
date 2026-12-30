@@ -18,9 +18,10 @@ npm run build && npm start
 
 Rumahnya dirender di Blender Cycles menjadi rangkaian gambar di `public/frame/0000.webp` dan seterusnya. `components/Pembangunan.tsx` menggambar frame yang sesuai dengan posisi scroll ke `<canvas>`.
 Hanya frame di sekitar posisi scroll yang dibongkar jadi gambar, dan itu dikerjakan di latar supaya guliran tidak tersendat.
+Di sela dua frame, `lib/pelukis.ts` membuat gambar antara dengan WebGL: piksel kedua frame digeser mengikuti peta gerak di `public/frame/gerak`, jadi gambar ikut bergerak di setiap piksel scroll. Tanpa WebGL2 atau tanpa peta, frame terdekat yang dipakai.
 Frame dimuat dari yang jarang ke yang rapat, jadi halaman sudah bisa digulir sebelum semuanya selesai dimuat. Di HP atau koneksi lambat, hanya separuh frame yang dimuat.
 
-Untuk mengganti animasi, isi `public/frame` dengan gambar baru, lalu ubah jumlah dan ukurannya di `lib/frame.json`.
+Untuk mengganti animasi, isi `public/frame` dengan gambar baru, lalu ubah jumlah dan ukurannya di `lib/frame.json`. Setelah itu buat ulang peta geraknya dengan `python blender/gerak.py` (sekitar 20 menit di laptop 4 inti, kebutuhannya tertulis di awal skrip).
 
 ## Yang sering diubah
 

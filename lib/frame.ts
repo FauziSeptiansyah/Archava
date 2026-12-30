@@ -7,6 +7,11 @@ export const TINGGI = info.tinggi;
 
 export const alamatFrame = (dasar: string, i: number) => `${dasar}/${String(i).padStart(4, "0")}.webp`;
 
+/** Isi gerak.json, dibuat oleh blender/gerak.py. */
+export type PetaGerak = { kolom: number; baris: number; skala: number[] };
+
+export const alamatPeta = (dasar: string, n: number) => `${dasar}/gerak/${String(n).padStart(2, "0")}.webp`;
+
 /**
  * Urutan muat dari jarang ke rapat: 0, akhir, tengah, seperempat, dan seterusnya.
  * Animasi sudah bisa digulir sejak awal, lalu makin halus saat frame lain tiba.

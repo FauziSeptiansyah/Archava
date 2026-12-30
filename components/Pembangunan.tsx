@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { JUMLAH, LEBAR, TINGGI, alamatFrame, urutanMuat } from "@/lib/frame";
+import { JUMLAH, LEBAR, TINGGI, alamatFrame, alamatPeta, urutanMuat, type PetaGerak } from "@/lib/frame";
 import { gulirKe, kurangiGerak } from "@/lib/gulir";
+import { buatPelukis, type Petak } from "@/lib/pelukis";
 import { useBahasa } from "@/lib/bahasa";
 import { TAHAP, tahapAktif } from "@/lib/tahap";
 
@@ -33,7 +34,6 @@ export default function Pembangunan({ frame }: { frame: string }) {
   useEffect(() => {
     const el = bagian.current!;
     const cv = kanvas.current!;
-    const ctx = cv.getContext("2d", { alpha: false })!;
     gsap.registerPlugin(ScrollTrigger);
     const diam = kurangiGerak();
     const nilai = { p: 0 };
@@ -42,6 +42,10 @@ export default function Pembangunan({ frame }: { frame: string }) {
     let batal = false;
     let terakhir = "";
 
+    const LANGKAH = hemat ? 2 : 1;
+    const dasar = hemat ? `${frame}/kecil` : frame;
+    const pelukis = buatPelukis(cv, () => { terakhir = ""; gambarkan(); });
+
     /*
      * Berkas frame disimpan apa adanya, dan hanya yang dekat posisi scroll yang dibongkar jadi gambar.
      * Pembongkaran berjalan di latar, jadi menggambar ke canvas tidak pernah menunggu.
@@ -49,20 +53,30 @@ export default function Pembangunan({ frame }: { frame: string }) {
     const berkas: (Blob | undefined)[] = new Array(JUMLAH);
     const gambar = new Map<number, ImageBitmap>();
     const dibongkar = new Set<number>();
-    const JANGKAUAN = hemat ? 6 : 12;
+    const SEKALIGUS = Math.min(6, Math.max(2, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
+    const JANGKAUAN = 12;
     const JANGKAR = hemat ? 40 : 20; // tiap sekian frame tetap disimpan, untuk lompatan jauh
     let pusat = 0;
+    let depan = 0; // perkiraan posisi sesaat lagi, supaya frame yang dibongkar tidak keburu lewat
     let arah = 1;
-    const perlu = (i: number) => i % JANGKAR === 0 || Math.abs(i - pusat) <= JANGKAUAN;
+    let posisi = 0, waktu = 0, laju = 0;
+    let ngebut = false; // saat digulir cepat cukup frame genap, supaya pembongkaran tidak tertinggal
+    let kotor = false;
+    const perlu = (i: number) => {
+      if (i % JANGKAR === 0) return true;
+      const d = (i - pusat) * arah; // positif berarti di depan arah gulir
+      return ngebut ? d >= -4 && d <= JANGKAUAN * 2 - 4 : Math.abs(d) <= JANGKAUAN;
+    };
 
     const bongkar = () => {
       for (const [i, g] of gambar) if (!perlu(i)) { g.close(); gambar.delete(i); }
-      while (dibongkar.size < 3 && !batal) {
+      while (dibongkar.size < (ngebut ? SEKALIGUS + 2 : SEKALIGUS) && !batal) {
         let pilih = -1, jarak = Infinity;
         for (let i = 0; i < JUMLAH; i++) {
           if (!berkas[i] || gambar.has(i) || dibongkar.has(i) || !perlu(i)) continue;
+          if (ngebut && (i % 2 || (i - pusat) * arah < -1)) continue;
           // Frame di arah gulir didahulukan.
-          const d = Math.abs(i - pusat) * ((i - pusat) * arah < 0 ? 2 : 1);
+          const d = Math.abs(i - depan) * ((i - depan) * arah < 0 ? 2 : 1);
           if (d < jarak) { jarak = d; pilih = i; }
         }
         if (pilih < 0) return;
@@ -71,7 +85,7 @@ export default function Pembangunan({ frame }: { frame: string }) {
         createImageBitmap(berkas[i]!).then((g) => {
           dibongkar.delete(i);
           if (batal || !perlu(i)) g.close();
-          else { gambar.set(i, g); setSiap(true); gambarkan(); }
+          else { gambar.set(i, g); setSiap(true); kotor = true; }
         }, () => {
           // Berkas rusak dilewati; frame terdekat yang dipakai.
           dibongkar.delete(i);
@@ -80,28 +94,103 @@ export default function Pembangunan({ frame }: { frame: string }) {
       }
     };
 
-    /** Frame yang siap digambar dan paling dekat dengan indeks yang diminta. */
-    const terdekat = (i: number) => {
+    /* Peta gerak dimuat per lembar, mulai dari yang dekat posisi scroll. */
+    const buatPeta = (alamat: string, langkah: number, geser: number) => {
+      let isi: PetaGerak | null = null;
+      const siapPakai = new Set<number>();
+      const diminta = new Set<number>();
+      const muat = () => {
+        if (!isi) return;
+        const per = isi.kolom * isi.baris, banyak = Math.ceil(isi.skala.length / per);
+        const kini = Math.floor(pusat / langkah / per);
+        for (const n of [kini, kini + arah, kini - arah]) {
+          if (n < 0 || n >= banyak || diminta.has(n)) continue;
+          diminta.add(n);
+          fetch(alamatPeta(alamat, n))
+            .then((j) => { if (!j.ok) throw new Error(String(j.status)); return j.blob(); })
+            .then((b) => createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" }))
+            .then((g) => {
+              if (batal) return g.close();
+              pelukis.pasangPeta(geser + n, g);
+              siapPakai.add(n);
+              kotor = true;
+            }).catch(() => {}); // tanpa peta, frame terdekat yang dipakai
+        }
+      };
+      if (pelukis.sela && !diam) {
+        fetch(`${alamat}/gerak/gerak.json`).then((j) => (j.ok ? j.json() : null)).then((j: PetaGerak | null) => {
+          // Peta dari render lama tidak dipakai.
+          if (batal || j?.skala.length !== Math.floor((JUMLAH - 1) / langkah)) return;
+          isi = j;
+          muat();
+        }).catch(() => {});
+      }
+      const petak = (n: number): Petak | undefined => {
+        if (!isi || n >= isi.skala.length) return;
+        const { kolom, baris, skala } = isi, per = kolom * baris, lembar = Math.floor(n / per), k = n % per;
+        if (!siapPakai.has(lembar)) return;
+        return { lembar: geser + lembar, x: (k % kolom) / kolom, y: Math.floor(k / kolom) / baris, lebar: 1 / kolom, tinggi: 1 / baris, skala: skala[n] };
+      };
+      return { langkah, muat, petak };
+    };
+    // Peta dua langkah juga dipakai di layar besar saat digulir cepat.
+    const daftarPeta = [...(hemat ? [] : [buatPeta(frame, 1, 0)]), buatPeta(`${frame}/kecil`, 2, 1000)];
+
+    /** Frame yang siap digambar dan paling dekat dengan posisi yang diminta. */
+    const terdekat = (x: number) => {
       let pilih = -1;
-      for (const k of gambar.keys()) if (pilih < 0 || Math.abs(k - i) < Math.abs(pilih - i)) pilih = k;
+      for (const k of gambar.keys()) if (pilih < 0 || Math.abs(k - x) < Math.abs(pilih - x)) pilih = k;
       return pilih;
     };
 
+    let tampil = -Infinity; // posisi yang sedang terlihat di canvas
+    const henti = { k: 0 }; // 1 saat scroll berhenti: gambar menetap di frame asli yang tajam
     const gambarkan = () => {
-      const tuju = Math.round(nilai.p * (JUMLAH - 1));
-      if (tuju !== pusat) { arah = Math.sign(tuju - pusat); pusat = tuju; bongkar(); }
-      const i = terdekat(tuju);
-      if (i < 0) return;
-      const kunci = `${i}/${cv.width}x${cv.height}`;
-      if (kunci === terakhir) return;
-      terakhir = kunci;
-      const s = Math.max(cv.width / LEBAR, cv.height / TINGGI);
-      const w = LEBAR * s, h = TINGGI * s;
-      ctx.drawImage(gambar.get(i)!, (cv.width - w) * fokusDi(nilai.p), (cv.height - h) / 2, w, h);
+      kotor = false;
+      const asli = nilai.p * (JUMLAH - 1);
+      const tuju = Math.round(asli);
+      if (tuju !== pusat) { arah = Math.sign(tuju - pusat); pusat = tuju; bongkar(); daftarPeta.forEach((d) => d.muat()); }
+      const x = asli + (Math.round(asli / LANGKAH) * LANGKAH - asli) * henti.k;
+
+      for (const { langkah, petak } of daftarPeta) {
+        const i = Math.floor(x / langkah) * langkah;
+        const a = gambar.get(i), b = gambar.get(i + langkah), p = petak(i / langkah);
+        if (!a || !b || !p) continue;
+        const kunci = x.toFixed(3);
+        if (kunci === terakhir) return;
+        terakhir = kunci;
+        tampil = x;
+        pelukis.lukis({ i, g: a }, fokusDi(nilai.p), { i: i + langkah, g: b }, (x - i) / langkah, p);
+        return;
+      }
+      const k = terdekat(x);
+      // Jangan mundur ke frame yang lebih jauh daripada yang sudah terlihat.
+      if (k < 0 || (terakhir && Math.abs(k - x) >= Math.abs(tampil - x))) return;
+      terakhir = `${k}`;
+      tampil = k;
+      pelukis.lukis({ i: k, g: gambar.get(k)! }, fokusDi(nilai.p));
+    };
+    const detak = () => { if (kotor) gambarkan(); };
+    gsap.ticker.add(detak);
+    const menetap = gsap.to(henti, { k: 1, duration: 0.5, delay: 0.12, ease: "sine.inOut", paused: true, onUpdate: () => { kotor = true; } });
+
+    const catatLaju = () => {
+      const kini = performance.now(), x = nilai.p * (JUMLAH - 1), dt = kini - waktu;
+      laju = dt > 100 ? 0 : laju * 0.7 + ((x - posisi) / Math.max(dt, 1)) * 0.3;
+      posisi = x;
+      waktu = kini;
+      depan = x + Math.max(-8, Math.min(8, laju * 50));
+      ngebut = Math.abs(laju) > (ngebut ? 0.03 : 0.045);
+      // Lepas pelan dari posisi menetap, lalu tunggu scroll berhenti lagi.
+      const lepas = henti.k * 0.8;
+      menetap.pause();
+      henti.k = lepas < 0.01 ? 0 : lepas;
+      menetap.invalidate().restart(true);
     };
 
     const terapkan = () => {
       const p = nilai.p;
+      catatLaju();
       gambarkan();
       setAktif(tahapAktif(p));
       TAHAP.forEach((t, i) => {
@@ -118,10 +207,12 @@ export default function Pembangunan({ frame }: { frame: string }) {
     };
 
     const ukur = () => {
-      const d = Math.min(window.devicePixelRatio || 1, 2);
+      // Canvas tidak perlu lebih rapat daripada gambarnya.
+      const kali = hemat ? 1280 / LEBAR : 1;
+      const muat = 1 / Math.max(cv.clientWidth / (LEBAR * kali), cv.clientHeight / (TINGGI * kali), 1e-6);
+      const d = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, muat));
       cv.width = Math.round(cv.clientWidth * d);
       cv.height = Math.round(cv.clientHeight * d);
-      ctx.imageSmoothingQuality = "high";
       terakhir = "";
       gambarkan();
     };
@@ -140,28 +231,37 @@ export default function Pembangunan({ frame }: { frame: string }) {
       gulirKe(el.offsetTop + p * (el.offsetHeight - window.innerHeight), 2.2);
     };
 
-    /* Muat beberapa frame sekaligus, dari yang jarang ke yang rapat. */
-    const antre = urutanMuat(JUMLAH, hemat ? 2 : 1);
-    const ambil = async (): Promise<void> => {
-      const i = antre.shift();
-      if (i === undefined || batal) return;
-      try {
-        const jawab = await fetch(alamatFrame(hemat ? `${frame}/kecil` : frame, i));
-        if (!jawab.ok) throw new Error(String(jawab.status));
-        berkas[i] = await jawab.blob();
-        if (batal) return;
-        bongkar();
-      } catch {
-        // Satu frame gagal tidak menghentikan animasi; frame terdekat yang dipakai.
+    /* Muat beberapa frame sekaligus: yang jarang dulu untuk seluruh animasi, lalu yang dekat posisi scroll. */
+    const antre = urutanMuat(JUMLAH, LANGKAH);
+    let jarang = Math.ceil(JUMLAH / 16);
+    const ambil = async () => {
+      while (antre.length && !batal) {
+        let k = 0;
+        if (jarang > 0) jarang--;
+        else {
+          const biaya = (i: number) => Math.abs(i - pusat) * ((i - pusat) * arah < 0 ? 3 : 1);
+          for (let j = 1; j < antre.length; j++) if (biaya(antre[j]) < biaya(antre[k])) k = j;
+        }
+        const [i] = antre.splice(k, 1);
+        try {
+          const jawab = await fetch(alamatFrame(dasar, i));
+          if (!jawab.ok) throw new Error(String(jawab.status));
+          berkas[i] = await jawab.blob();
+          if (!batal) bongkar();
+        } catch {
+          // Satu frame gagal tidak menghentikan animasi; frame terdekat yang dipakai.
+        }
       }
-      return ambil();
     };
-    ambil().then(() => { for (let k = 0; k < 6; k++) void ambil(); });
+    for (let k = 0; k < 6; k++) void ambil();
 
     return () => {
       batal = true;
       for (const g of gambar.values()) g.close();
       gambar.clear();
+      pelukis.buang();
+      gsap.ticker.remove(detak);
+      menetap.kill();
       gerak?.scrollTrigger?.kill();
       gerak?.kill();
       ro.disconnect();

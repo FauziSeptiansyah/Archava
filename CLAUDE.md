@@ -17,6 +17,7 @@ Website Next.js untuk arsitek dan kontraktor fiktif bernama Archava (sebelumnya 
 ## Susunan
 
 - `components/Pembangunan.tsx`: animasi scroll. Menggambar `public/frame/0000.webp` dan seterusnya ke canvas lewat GSAP ScrollTrigger dan Lenis.
+- `lib/pelukis.ts`: membuat gambar di sela dua frame dengan WebGL2, memakai peta gerak di `public/frame/gerak` dan `public/frame/kecil/gerak`. Peta dibuat oleh `blender/gerak.py` dan harus dibuat ulang setiap kali frame diganti.
 - `lib/frame.json`: jumlah dan ukuran frame. Harus cocok dengan isi `public/frame`.
 - `lib/tahap.ts`: teks tahap dan rentang scroll-nya.
 - `lib/denah.ts`, `components/Denah.tsx`: denah interaktif, ukurannya sama dengan model 3D.
@@ -30,7 +31,7 @@ Website Next.js untuk arsitek dan kontraktor fiktif bernama Archava (sebelumnya 
 
 - Kode, layout, form, dan versi HP selesai. Animasi scroll dan tampilan HP sudah diuji di browser. `npm run build` lolos.
 - Animasi berisi 429 frame 1920x1080. Kalau jumlahnya berubah, sesuaikan juga `lib/frame.json`, rentang di `lib/tahap.ts`, `FOKUS`, dan tinggi section di `components/Pembangunan.tsx`.
-- Render dikerjakan di GitHub Actions, bukan di komputer ini. Tidak perlu crossfade antar-frame, karena akan membuat gambar berbayang.
+- Render dikerjakan di GitHub Actions, bukan di komputer ini. Tidak perlu crossfade antar-frame, karena akan membuat gambar berbayang; gambar sela dibuat dengan menggeser piksel mengikuti peta gerak.
 
 ## Yang masih perlu dikerjakan
 
